@@ -1,12 +1,28 @@
+# Build 
 build/mlcpp
 build/
-CMakeFiles/
+
 .vscode/
+# CMake files
+CMakeFiles/
 cmake_install.cmake
 CMakeCache.txt
 Makefile
+
+
+# Executables
 mlcpp
+
+# Data
 data/mnist_png/
 data/*.csv
+
+# Tests
 test_*.cpp
+tests/**/*.dSYM
+
+
+# Miscellaneous
 data/bird_pic.png
+.DS_Store
+.cache/

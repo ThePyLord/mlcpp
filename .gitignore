@@ -12,6 +12,8 @@ Makefile
 
 # Executables
 mlcpp
+tests/**/testMat
+tests/**/testTensor
 
 # Data
 data/mnist_png/
@@ -26,3 +28,5 @@ tests/**/*.dSYM
 data/bird_pic.png
 .DS_Store
 .cache/
+.idea/
+NOTES.md

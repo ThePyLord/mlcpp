@@ -1,4 +1,5 @@
 #include "Tensor.h"
+#include "backend/CPUBackend.h"
 
 class Tensor::Impl {
 
@@ -76,6 +77,10 @@ public:
         return data_;
     }
 
+    const std::vector<size_t> getShape() {
+        return dimensions;
+    }
+
     float* data() {
         return (*data_).data();
     }
@@ -86,7 +91,11 @@ public:
 
 };
 
-Tensor::Tensor(const std::vector<size_t>& shape) : pImpl(std::make_unique<Impl>(shape)) {}
+// Tensor::Tensor() : pImpl()
+
+Tensor::Tensor(const std::vector<size_t>& shape) : pImpl(std::make_unique<Impl>(shape)) {
+    backend_ = std::make_shared<CPUBackend>();
+}
 
 Tensor::~Tensor() = default;
 
@@ -106,6 +115,10 @@ Tensor Tensor::view(const std::vector<size_t>& shape) {
     return res;
 }
 
+const std::vector<size_t> Tensor::getShape() const {
+    return pImpl->getShape();
+}
+
 float* Tensor::data() {
     return pImpl->data();
 }
@@ -123,26 +136,29 @@ Tensor Tensor::operator*(const Tensor& other) {
     std::vector<size_t> shape = {pImpl->getShape()[0], other.pImpl->getShape()[1]};
     Tensor res{shape};
 
-    for (size_t i = 0; i < pImpl->getShape()[0]; ++i) {
-        for (size_t j = 0; j < other.pImpl->getShape()[1]; ++j) {
-            res[{i, j}] = 0;
-            for (size_t k = 0; k < pImpl->getShape()[1]; ++k) {
-                res[{i, j}] += pImpl->at({i, k}) * other.pImpl->at({k, j});
-            }
-        }
-    }
+    backend_->multiply(
+        this->data(), other.pImpl->data(),
+        pImpl->getShape()[0], other.pImpl->getShape()[1],
+        pImpl->getShape()[1], res.data());
+
+    // for (size_t i = 0; i < pImpl->getShape()[0]; ++i) {
+    //     for (size_t j = 0; j < other.pImpl->getShape()[1]; ++j) {
+    //         res[{i, j}] = 0;
+    //         for (size_t k = 0; k < pImpl->getShape()[1]; ++k) {
+    //             res[{i, j}] += pImpl->at({i, k}) * other.pImpl->at({k, j});
+    //         }
+    //     }
+    // }
 
     return res;
 }
 
 Tensor Tensor::operator+(const Tensor& other) {
+    // TODO: Refactor this method
     Tensor res{pImpl->getShape()};
-
-    for (size_t i = 0; i < pImpl->getShape()[0]; ++i) {
-        for (size_t j = 0; j < pImpl->getShape()[1]; ++j) {
-            res[{i, j}] = pImpl->at({i, j}) + other.pImpl->at({i, j});
-        }
-    }
+    const size_t n = pImpl->getShape()[0] + pImpl->getShape()[1];
+    float* otherData = other.pImpl->getData()->data();
+    backend_->add(this->data(), otherData, res.data(), n);
 
     return res;
 }
@@ -188,5 +204,5 @@ void Tensor::print() {
         }
         std::cout << "\n";
     }
-
+    std::cout << "-------------------\n";
 }

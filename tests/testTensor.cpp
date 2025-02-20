@@ -75,11 +75,11 @@ void testTensorMatMult() {
 }
 
 void testTensorAdd() {
-	std::vector<size_t> shape1 = {2, 2};
-	std::vector<size_t> shape2 = {2, 2};
+    std::vector<size_t> shape1 = {2, 2};
+    std::vector<size_t> shape2 = {2, 2};
 
 	std::vector<float> data1 = {1.0f, 2.0f, 3.0f, 4.0f};
-	std::vector<float> data2 = {1.0f, 2.0f, 3.0f, 4.0f};
+	std::vector<float> data2 = {5.0f, 2.0f, 3.0f, 4.0f};
 
 	Tensor tensor1(shape1);
 	Tensor tensor2(shape2);
@@ -99,10 +99,31 @@ void testTensorAdd() {
 
 	Tensor tensor3 = tensor1 + tensor2;
 	tensor3.print();
-	assert(tensor3({0, 0}) == 2.0f);
+	assert(tensor3({0, 0}) == 6.0f);
 	assert(tensor3({0, 1}) == 4.0f);
 	assert(tensor3({1, 0}) == 6.0f);
 	assert(tensor3({1, 1}) == 8.0f);
+}
+
+void matMulTest() {
+	std::vector<float> data1 = {1.0f, 2.0f, 3.0f, 4.0f};
+	std::vector<float> data2 = {1.0f, 2.0f, 3.0f, 4.0f};
+
+	Tensor t1({2, 2});
+	Tensor t2({2, 2});
+
+	fill_square_matrix(data1, t1);
+	fill_square_matrix(data2, t2);
+
+	t1.print();
+	printf("\n");
+	t2.print();
+	Tensor t3 = t1 * t2;
+
+	assert(t3({0, 0}) == 7.0f);
+	assert(t3({0, 1}) == 10.0f);
+	assert(t3({1, 0}) == 15.0f);
+	assert(t3({1, 1}) == 22.0f);
 }
 
 void testTensorUnevenShapeMult() {
@@ -125,7 +146,17 @@ void testTensorUnevenShapeMult() {
 			k = i % 3;
 			tensor2({j, k}) = data2[i];
 		}
+		// printf("Tensor 2\n")
+		tensor2.print();
 		Tensor tensor3 = tensor1 * tensor2;
+		tensor3.print();
+		assert(tensor3({0, 0}) == 9.0f);
+		assert(tensor3({0, 1}) == 12.0f);
+		assert(tensor3({0, 2}) == 15.0f);
+		assert(tensor3({1, 0}) == 19.0f);
+		assert(tensor3({1, 1}) == 26.0f);
+		assert(tensor3({1, 2}) == 33.0f);
+
 	} catch (std::invalid_argument& e) {
 		assert(std::string(e.what()) == "Matrix dimensions do not match");
 	}
@@ -140,7 +171,7 @@ void testTensorView() {
     Tensor t_view = t.view({9, 1});
     printf("[LOG] View @ (0, 0) {%.1f}\n", t_view[{0, 0}]);
     printf("[LOG] Tensor @ (0, 0) {%.1f}\n", t[{0, 0}]);
-    t_view[{0, 0}] = 4;
+    t_view[{0, 0}] = 5;
     printf("[LOG] View @ (0, 0) {%.1f}\n", t_view[{0, 0}]);
     printf("[LOG] Tensor @ (0, 0) {%.1f}\n", t[{0, 0}]);
 	assert((t[{0, 0}] == t_view[{0, 0}]));
@@ -149,6 +180,7 @@ void testTensorView() {
 int main() {
     testTensor();
 	testTensorMatMult();
+	matMulTest();
 	testTensorUnevenShapeMult();
     testTensorAdd();
     testTensorView();

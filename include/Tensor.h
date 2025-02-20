@@ -1,29 +1,33 @@
 #pragma once
 
+#include "backend/Backend.h"
+
 #include <vector>
 #include <array>
 #include <iostream>
 #include <memory>
-
 
 class Tensor {
 	private:
 		class Impl;
 		std::unique_ptr<Impl> pImpl;
 		// TensorAccessor accessor;
-        
-        // std::shared_ptr<TensorBackend> tensorBackend;
+
+        std::shared_ptr<TensorBackend> backend_;
 
        public:
-        Tensor(const std::vector<size_t>& shape);
-		~Tensor();
+		Tensor() = default;
+		Tensor(const std::vector<size_t>& shape);
 		Tensor(Tensor&& other);
+		~Tensor();
+		
 		Tensor view(const std::vector<size_t>& shape);
-		float* data();
+        const std::vector<size_t> getShape() const;
+        float* data();
         void print();
 
 		Tensor operator+(const Tensor& other);
-        float& operator[](const std::vector<size_t>& index);
+		float& operator[](const std::vector<size_t>& index);
 		Tensor operator*(const Tensor& other);
 		const float& operator[](const std::vector<size_t>& index) const;
 		float& operator()(const std::vector<size_t>& index);

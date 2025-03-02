@@ -1,5 +1,8 @@
 #include "Tensor.h"
-#include "backend/CPUBackend.h"
+
+#include "MetalBackend.h"
+#include "CPUBackend.h"
+
 
 class Tensor::Impl {
 
@@ -7,6 +10,8 @@ private:
 	std::vector<size_t> dimensions;
 	std::vector<size_t> strides;
 	std::shared_ptr<std::vector<float>> data_; // contiguous memory
+	std::shared_ptr<TensorBackend::Storage> storage; // contiguous memory
+    TensorBackend* backend_;
 
 	void calcStrides() {
         size_t stride = 1;
@@ -38,7 +43,14 @@ public:
         calcStrides();
     }
 
-	Impl(const std::vector<size_t>& shape, const std::shared_ptr<std::vector<float>>& data_ptr)
+    Impl(const std::vector<size_t>& shape, TensorBackend* backend)
+    : dimensions(shape), strides(shape.size()), backend_(backend)
+    {
+        storage = backend_->allocate(calculateSize(shape));
+        calcStrides();
+    }
+
+    Impl(const std::vector<size_t>& shape, const std::shared_ptr<std::vector<float>>& data_ptr)
 		: dimensions(shape), strides(shape.size()), data_(data_ptr) {
 		calcStrides();
 	}
@@ -93,8 +105,11 @@ public:
 
 // Tensor::Tensor() : pImpl()
 
-Tensor::Tensor(const std::vector<size_t>& shape) : pImpl(std::make_unique<Impl>(shape)) {
-    backend_ = std::make_shared<CPUBackend>();
+Tensor::Tensor(const std::vector<size_t>& shape) :
+    pImpl(std::make_unique<Impl>(shape, BackendRegistry::get_backend())),
+    backend_(BackendRegistry::get_backend())
+{
+    // storage_ = make_shared<Storage)
 }
 
 Tensor::~Tensor() = default;
@@ -177,6 +192,10 @@ float& Tensor::operator()(const std::vector<size_t>& indices) {
 
 
 void Tensor::print() {
+    if (BackendRegistry::get_backend("metal")) {
+        printf("Using Metal backend\n");
+        backend_->nullOp(pImpl->data(), pImpl->getData()->size());
+    }
     std::vector<size_t> shape = pImpl->getShape();
     size_t size = 1;
     for (auto& dim : shape) {

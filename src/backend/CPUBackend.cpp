@@ -1,5 +1,13 @@
 #include "backend/CPUBackend.h"
-#include <stdio.h>
+
+CPUBackend::CPUStorage::CPUStorage(size_t num_elements) 
+    : num_elements(num_elements) 
+{}
+
+CPUBackend::CPUStorage::~CPUStorage() {
+    // free(data_ptr);
+}
+
 
 void CPUBackend::add(const float *t1, const float *t2, float* out, const size_t n) {
     for (size_t i = 0; i < n; i++) {

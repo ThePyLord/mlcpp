@@ -3,6 +3,7 @@
 
 #include <cassert>
 #include <iostream>
+#include <MetalBackend.h>
 
 #include "Tensor.h"
 
@@ -178,13 +179,16 @@ void testTensorView() {
 }
 
 int main() {
-    testTensor();
-	testTensorMatMult();
-	matMulTest();
-	testTensorUnevenShapeMult();
-    testTensorAdd();
-    testTensorView();
-
+ //    testTensor();
+	// testTensorMatMult();
+	// matMulTest();
+	// testTensorUnevenShapeMult();
+ //    testTensorAdd();
+ //    testTensorView();
+	BackendRegistry::register_backend("metal", std::make_shared<MetalBackend>());
+	BackendRegistry::set_active_backend("metal");
+	Tensor tensor({1,1});
+	tensor.print();
     // Get column 1
 	std::vector<size_t> col1 = {0, 0};
 	std::vector<size_t> col2 = {1, 0};

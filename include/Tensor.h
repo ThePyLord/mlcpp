@@ -1,10 +1,10 @@
 #pragma once
 
 #include "backend/Backend.h"
+#include "backend/BackendRegistry.h"
 
 #include <vector>
 #include <array>
-#include <iostream>
 #include <memory>
 
 class Tensor {
@@ -12,16 +12,16 @@ class Tensor {
 		class Impl;
 		std::unique_ptr<Impl> pImpl;
 		// TensorAccessor accessor;
-
-        std::shared_ptr<TensorBackend> backend_;
+        std::shared_ptr<TensorBackend::Storage> storage_; // backend specific storage
+        TensorBackend* backend_;
 
        public:
 		Tensor() = default;
 		Tensor(const std::vector<size_t>& shape);
 		Tensor(Tensor&& other);
-		~Tensor();
-		
-		Tensor view(const std::vector<size_t>& shape);
+        ~Tensor();
+
+        Tensor view(const std::vector<size_t>& shape);
         const std::vector<size_t> getShape() const;
         float* data();
         void print();
